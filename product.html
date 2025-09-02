@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kup produkt — Monika Nowicka | Sklep</title>
+  <meta name="description" content="Strona produktu — zakup stylizacji lub kursu. Płatności PayU, dostawa InPost." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="brand">Monika <span>Nowicka</span></a>
+    <nav>
+      <a href="index.html#uslugi">Usługi</a>
+      <a href="index.html#kursy">Kursy on-line</a>
+      <a href="index.html#portfolio">Portfolio</a>
+      <a href="index.html#o-mnie">O mnie</a>
+      <a href="product.html">Sklep</a>
+      <a href="index.html#kontakt">Kontakt</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container product-grid">
+    <!-- LEWA KOLUMNA: zdjęcie produktu -->
+    <div>
+      <img class="frame" src="https://images.unsplash.com/photo-1520975661595-6453be3f7070?w=1600&auto=format&fit=crop&q=80" alt="Produkt — kurs lub pakiet stylizacji">
+    </div>
+
+    <!-- PRAWA KOLUMNA: treść, cena, warianty, płatność, zwroty -->
+    <div>
+      <div class="eyebrow">Produkt</div>
+      <h1 class="serif" style="margin:.2rem 0">Pakiet „Metamorfoza sezonowa”</h1>
+      <p class="kicker">Paleta, przegląd szafy, wspólne zakupy i lookbook PDF.</p>
+      <div class="price-lg">799 zł</div>
+
+      <div class="options">
+        <div class="opt-6">
+          <label class="kicker" for="variant">Wybierz wariant</label>
+          <select id="variant" class="field">
+            <option>Standard — 799 zł</option>
+            <option>Premium (dodatkowa godzina) — 999 zł</option>
+          </select>
+        </div>
+        <div class="opt-6">
+          <label class="kicker" for="qty">Ilość</label>
+          <div class="qty">
+            <input id="qty" class="field" type="number" min="1" value="1" />
+          </div>
+        </div>
+        
+        <div class="opt-12">
+          <button class="btn" onclick="location.href='checkout.html'">Kup teraz</button>
+          <button class="btn btn-ghost" style="margin-left:8px" onclick="alert('Dodano do koszyka (demo)')">Dodaj do koszyka</button>
+        </div>
+      </div>
+
+      <!-- KARTA: PŁATNOŚĆ (PayU) -->
+      <div class="card"><div class="p">
+        <h3 class="serif" style="margin:.2rem 0">Płatność</h3>
+        <p class="kicker">Płatności obsługuje PayU. Po złożeniu zamówienia zostaniesz przekierowana do bezpiecznej bramki.</p>
+      </div></div>
+
+      <!-- ⬇️ PRZENIESIONA TU: ZWROTY I DOSTAWA (tuż pod informacją o płatności) -->
+      <div class="card" style="margin-top:16px"><div class="p">
+        <h3 class="serif" style="margin:.2rem 0">Zwroty i dostawa</h3>
+        <p class="kicker">Dostawa: InPost (paczkomat / kurier). Zwrot do 14 dni. Szczegóły w
+          <a href="returns.html" style="color:var(--accent)">polityce zwrotów</a>.
+        </p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<footer class="section" style="padding:2rem 0">
+  <div class="container" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;color:#777;font-size:.95rem">
+    <div>© 2025 Monika Nowicka — Wszystkie prawa zastrzeżone.</div>
+    <div style="display:flex;gap:12px"><a href="returns.html">Zwroty</a><span aria-hidden="true">•</span><a href="shipping.html">Dostawa</a></div>
+  </div>
+</footer>
+<script>
+(function(){
+  const isMobile = () => window.matchMedia('(max-width: 900px)').matches;
+  const toggle = document.getElementById('nav-toggle');
+  const scrim  = document.querySelector('.scrim');
+
+  // Klik w link w szufladzie: zamknij menu + przewiń z offsetem
+  document.querySelectorAll('.mobile-nav a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      if (!isMobile()) return; // tylko na telefonie
+      e.preventDefault();
+      const id = a.getAttribute('href').slice(1);
+      const target = document.getElementById(id);
+      if (!target) return;
+
+      // zamknij szufladę (checkbox off => hamburger wraca do 3 kresek)
+      if (toggle) toggle.checked = false;
+      if (scrim)  scrim.style.display = 'none';
+
+      // policz wysokość nagłówka (sticky)
+      const header = document.querySelector('header');
+      const headerH = header ? header.getBoundingClientRect().height : 0;
+
+      // smooth scroll z ręcznym offsetem (lepsza kontrola niż tylko scroll-behavior)
+      const top = target.getBoundingClientRect().top + window.pageYOffset - headerH - 8; // -8px marginesu
+      window.scrollTo({ top, behavior: 'smooth' });
+
+      // opcjonalnie: krótki blik na sekcji (delikatna wskazówka)
+      target.style.outline = '2px solid rgba(200,30,30,.25)';
+      setTimeout(()=> target.style.outline = 'none', 600);
+    });
+  });
+
+  // Klik w scrim też zamyka szufladę
+  if (scrim) {
+    scrim.addEventListener('click', () => { if (toggle) toggle.checked = false; scrim.style.display='none'; });
+  }
+
+  // Gdy menu otwarte przez checkbox – pokaż scrim; gdy zamknięte – ukryj
+  if (toggle) {
+    toggle.addEventListener('change', () => {
+      if (isMobile()) scrim.style.display = toggle.checked ? 'block' : 'none';
+    });
+  }
+})();
+</script>
+
+
+<!-- TO JEST WERSJA BEZ JS: toggle = checkbox -->
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true" />
+
+<label for="nav-toggle" class="hamburger" aria-label="Otwórz/zamknij menu">
+  <span></span><span></span><span></span>
+</label>
+
+<aside class="mobile-drawer" aria-labelledby="nav-toggle">
+  <nav class="mobile-nav">
+    <a href="index.html#uslugi">Usługi</a>
+    <a href="index.html#kursy">Kursy on-line</a>
+    <a href="index.html#portfolio">Portfolio</a>
+    <a href="index.html#o-mnie">O mnie</a>
+    <a href="product.html">Sklep</a>
+    <a href="index.html#kontakt">Kontakt</a>
+  </nav>
+</aside>
+</body>
+</html>

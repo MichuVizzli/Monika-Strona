@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kasa — PayU + InPost | Monika Nowicka</title>
+  <meta name="description" content="Kasa: dane klientki, dostawa InPost, płatność PayU." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a href="index.html" class="brand">Monika <span>Nowicka</span></a>
+    <nav>
+      <a href="index.html#uslugi">Usługi</a>
+      <a href="index.html#kursy">Kursy on‑line</a>
+      <a href="index.html#portfolio">Portfolio</a>
+      <a href="index.html#o-mnie">O mnie</a>
+      <a href="product.html">Sklep</a>
+      <a href="index.html#kontakt">Kontakt</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container checkout-grid">
+    <form class="card"><div class="p">
+      <h2 class="serif" style="margin:.2rem 0">Dane do zamówienia</h2>
+      <div class="form-grid" style="margin-top:.5rem">
+        <input class="field col-6" placeholder="Imię" required />
+        <input class="field col-6" placeholder="Nazwisko" required />
+        <input class="field col-12" type="email" placeholder="E‑mail" required />
+        <input class="field col-12" placeholder="Telefon" />
+        <input class="field col-12" placeholder="Ulica i numer" required />
+        <input class="field col-6" placeholder="Kod pocztowy" required />
+        <input class="field col-6" placeholder="Miasto" required />
+      </div>
+
+      <h3 class="serif" style="margin:1rem 0 .4rem">Dostawa</h3>
+      <div class="card"><div class="p">
+        <label style="display:flex;gap:.6rem;align-items:center;margin-bottom:.5rem">
+          <input type="radio" name="ship" checked /> InPost Paczkomat
+        </label>
+        <label style="display:flex;gap:.6rem;align-items:center">
+          <input type="radio" name="ship" /> InPost Kurier
+        </label>
+        <!-- TODO: InPost map widget integration -->
+        <div class="kicker" style="margin-top:.6rem">Wybór paczkomatu wymaga integracji z widgetem InPost (mapa). Miejsce na widżet poniżej:</div>
+        <div id="inpost-map" class="frame" style="height:240px;display:flex;align-items:center;justify-content:center;color:#777">[Mapa InPost — do podpięcia]</div>
+      </div></div>
+
+      <h3 class="serif" style="margin:1rem 0 .4rem">Płatność</h3>
+      <div class="card"><div class="p">
+        <label style="display:flex;gap:.6rem;align-items:center"><input type="radio" name="pay" checked /> PayU</label>
+        <p class="kicker">Po kliknięciu „Zapłać z PayU” utworzymy zamówienie i przekierujemy Cię do bezpiecznej bramki PayU.</p>
+      </div></div>
+
+<button type="button" class="btn" onclick="startPayU()" style=" margin-top:16px;">
+  Zapłać z PayU
+</button>
+      <p class="kicker" style="margin-top:.6rem">Klikając, akceptujesz <a href="returns.html" style="color:var(--accent)">politykę zwrotów</a> i <a href="shipping.html" style="color:var(--accent)">warunki dostawy</a>.</p>
+    </div></form>
+
+    <aside class="summary">
+      <div class="card"><div class="p">
+        <h3 class="serif" style="margin:.2rem 0">Podsumowanie</h3>
+        <table class="table">
+          <tbody>
+            <tr><td>Pakiet „Metamorfoza sezonowa”</td><td style="text-align:right">799 zł</td></tr>
+            <tr><td>Dostawa (InPost)</td><td style="text-align:right">0 zł</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td>Razem</td><td style="text-align:right">799 zł</td></tr>
+          </tfoot>
+        </table>
+      </div></div>
+      <div class="card"><div class="p">
+        <p class="kicker">Masz kod rabatowy?</p>
+        <div style="display:flex;gap:8px">
+          <input class="field" placeholder="KOD" style="max-width:200px" />
+          <button class="btn btn-ghost" type="button">Zastosuj</button>
+        </div>
+      </div></div>
+    </aside>
+  </div>
+</section>
+
+<script>
+// ===== PayU integration scaffold =====
+// This requires a backend endpoint (Node/Java/any) that uses your PayU credentials (client_id, client_secret, pos_id)
+// 1) Frontend calls /api/payments/payu/create with order details
+// 2) Backend creates an order via PayU REST API and returns { redirectUrl, orderId }
+// 3) We redirect to redirectUrl; after payment PayU redirects back to success.html or cancel.html
+async function startPayU(){
+  try{
+    const orderPayload = {
+      items: [{ name: "Metamorfoza sezonowa", quantity: 1, unitPrice: 79900 }], // in grosze
+      currency: "PLN",
+      totalAmount: 79900,
+      customer: {},
+      continueUrl: location.origin + "/success.html",
+      cancelUrl: location.origin + "/cancel.html",
+      notifyUrl: location.origin + "/api/payments/payu/notify"
+    };
+    const res = await fetch("/api/payments/payu/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(orderPayload)
+    });
+    if(!res.ok) throw new Error("Błąd po stronie serwera");
+    const data = await res.json();
+    if(data.redirectUrl){ window.location.href = data.redirectUrl; }
+    else { alert("Brak adresu przekierowania PayU (konfiguracja)."); }
+  }catch(err){
+    console.error(err);
+    alert("Nie udało się rozpocząć płatności PayU. Skontaktuj się z nami.");
+  }
+}
+</script>
+
+<footer class="section" style="padding:2rem 0">
+  <div class="container" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;color:#777;font-size:.95rem">
+    <div>© 2025 Monika Nowicka — Wszystkie prawa zastrzeżone.</div>
+    <div style="display:flex;gap:12px"><a href="returns.html">Zwroty</a><span aria-hidden="true">•</span><a href="shipping.html">Dostawa</a></div>
+  </div>
+</footer>
+</body>
+</html>
